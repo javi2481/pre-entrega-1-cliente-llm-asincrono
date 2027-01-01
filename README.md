@@ -8,7 +8,8 @@ Requiere **Python 3.12**.
 
 ```bash
 # 1. Crear y activar el entorno virtual
-py -3.12 -m venv .venv             # Windows
+python --version                   # tiene que mostrar 3.12.x
+python -m venv .venv               # Windows
 .venv\Scripts\activate
 # python3.12 -m venv .venv         # macOS / Linux
 # source .venv/bin/activate
@@ -195,7 +196,7 @@ else:
     print(response.content)
 ```
 
-Estos dos casos están cubiertos por los tests `test_retries_rate_limit_and_then_succeeds` y `test_returns_error_when_retries_run_out`. La secuencia de esperas (1s y después 2s) la verifica `test_backoff_waits_grow_exponentially`.
+El caso 1 lo cubre el test `test_backoff_waits_grow_exponentially`, que también verifica la secuencia de esperas (1s y después 2s). El caso 2 lo cubre `test_returns_error_when_retries_run_out`.
 
 ### Ejemplo: qué pasa si no hay conexión
 

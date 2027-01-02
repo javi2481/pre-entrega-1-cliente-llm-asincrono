@@ -23,7 +23,9 @@ MESSAGES = [
 
 # Load the .env, create the manager and ask the question in both modes.
 # Carga el .env, crea el manager y hace la pregunta en los dos modos.
-async def main() -> None:
+# Returns the exit code: 0 if everything worked, 1 if something failed.
+# Devuelve el código de salida: 0 si todo funcionó, 1 si algo falló.
+async def main() -> int:
     load_dotenv()
     provider = sys.argv[1] if len(sys.argv) > 1 else None
 
@@ -31,7 +33,9 @@ async def main() -> None:
         llm = AsyncLLMManager.from_env(provider)
     except ValueError as e:
         print(f"Configuration error: {e}")
-        return
+        return 1
+
+    exit_code = 0
 
     print(f"Provider: {llm.config.provider} | Model: {llm.config.model}")
     print(f"Question: {MESSAGES[-1].content}")
@@ -42,6 +46,7 @@ async def main() -> None:
     response = await llm.generate(MESSAGES)
     if response.error:
         print(f"[error] {response.error.type}: {response.error.message}")
+        exit_code = 1
     else:
         print(response.content)
         print(f"({time.perf_counter() - start:.2f}s)")
@@ -52,13 +57,15 @@ async def main() -> None:
     async for chunk in llm.stream(MESSAGES):
         if chunk.error:
             print(f"\n[error] {chunk.error.type}: {chunk.error.message}")
+            exit_code = 1
             break
         print(chunk.text, end="", flush=True)
     print(f"\n({time.perf_counter() - start:.2f}s)")
 
     await llm.close()
+    return exit_code
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")  # para que Windows muestre "¿" y los acentos
-    asyncio.run(main())
+    sys.exit(asyncio.run(main()))
